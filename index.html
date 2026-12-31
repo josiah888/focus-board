@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Board</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .app-label {
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #666;
+        }
+
+        form {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input,
+        select,
+        button {
+            box-sizing: border-box;
+            padding: 12px;
+            font-size: 15px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        ul {
+            padding: 0;
+        }
+
+        li {
+            background-color: white;
+            margin-top: 10px;
+            padding: 12px;
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .task-details small {
+            color: #666;
+        }
+
+        .task-actions button {
+            padding: 6px 10px;
+            font-size: 13px;
+        }
+
+        .complete-button {
+            background-color: #16a34a;
+            color: white;
+            border: none;
+        }
+
+        .delete-button {
+            background-color: #dc2626;
+            color: white;
+            border: none;
+        }
+
+        .completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        #progressText {
+          text-align: center;
+          color: #666;
+          margin-bottom: 20px;
+          font-size: 14px;
+        }
+
+        #themeButton {
+          display: block;
+          margin: 0 auto 20px;
+          background-color: #333;
+          color: white;
+          border: none;
+          cursor: pointer;
+        }
+
+        body.dark-mode {
+          background-color: #121212;
+          color: #f5f5f5;
+        }
+
+        body.dark-mode h1,
+        body.dark-mode .subtitle {
+          color: #f5f5f5;
+        }
+
+        body.dark-mode li {
+          background-color: #222;
+        }
+
+        body.dark-mode .task-details small {
+          color: #bbb;
+        }
+
+        footer {
+          text-align: center;
+          margin-top: 40px;
+          padding: 20px;
+          color: #777;
+          font-size: 14px;
+        }
+
+        body.dark-mode footer {
+          color: #aaa;
+        }
+    </style>
+</head>
+<body>
+<header>
+  <p class="app-label">PERSONAL PRODUCTIVITY</p>
+  <h1>FocusBoard</h1>
+  <p class="subtitle">Plan your day. Track your progress.</p>
+</header>
+
+<form id="taskForm">
+  <input id="taskInput" type="text" placeholder="Enter a task" required>
+  
+  <select id="categoryInput">
+    <option value="Personal">Personal</option>
+    <option value="School">School</option>
+    <option value="Work">Work</option>
+  </select>
+
+  <select id="priorityInput">
+    <option value="Low">Low priority</option>
+    <option value="Medium">Medium priority</option>
+    <option value="High">High priority</option>
+  </select>
+
+  <input id="dueDateInput" type="date">
+
+  <button type="submit">Add Task</button>
+</form>
+
+<p id="progressText">0 of 0 tasks completed</p>
+
+    <ul>
+        <li>Learn HTML</li>
+        <li>Build a simple website</li>
+    </ul>
+    <button id="themeButton">Dark mode</button>
+    <script>
+  const taskForm = document.getElementById("taskForm");
+  const taskInput = document.getElementById("taskInput");
+  const categoryInput = document.getElementById("categoryInput");
+  const priorityInput = document.getElementById("priorityInput");
+  const dueDateInput = document.getElementById("dueDateInput");
+  const taskList = document.querySelector("ul");
+  const progressText = document.getElementById("progressText");
+  const themeButton = document.getElementById("themeButton");
+
+  let tasks = JSON.parse(localStorage.getItem("focusBoardTasks")) || [];
+
+  function saveTasks() {
+    localStorage.setItem("focusBoardTasks", JSON.stringify(tasks));
+  }
+
+  function renderTasks() {
+    taskList.innerHTML = "";
+
+    tasks.forEach(function (task, index) {
+      const taskItem = document.createElement("li");
+      taskItem.className = "task-item";
+
+      if (task.completed) {
+        taskItem.classList.add("completed");
+      }
+
+      const taskDetails = document.createElement("div");
+      taskDetails.className = "task-details";
+
+      const taskTitle = document.createElement("strong");
+      taskTitle.textContent = task.title;
+
+      const taskInfo = document.createElement("small");
+      taskInfo.textContent =
+        `${task.category} | ${task.priority} priority | Due: ` +
+        `${task.dueDate || "No date"}`;
+
+      taskDetails.appendChild(taskTitle);
+      taskDetails.appendChild(document.createElement("br"));
+      taskDetails.appendChild(taskInfo);
+
+      const taskActions = document.createElement("div");
+      taskActions.className = "task-actions";
+
+      const completeButton = document.createElement("button");
+      completeButton.textContent = task.completed ? "Undo" : "Done";
+      completeButton.className = "complete-button";
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Delete";
+      deleteButton.className = "delete-button";
+
+      completeButton.addEventListener("click", function () {
+        tasks[index].completed = !tasks[index].completed;
+        saveTasks();
+        renderTasks();
+      });
+
+      deleteButton.addEventListener("click", function () {
+        tasks.splice(index, 1);
+        saveTasks();
+        renderTasks();
+      });
+
+      taskActions.appendChild(completeButton);
+      taskActions.appendChild(deleteButton);
+
+      taskItem.appendChild(taskDetails);
+      taskItem.appendChild(taskActions);
+      taskList.appendChild(taskItem);
+    });
+
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const totalTasks = tasks.length;
+    const completedTasks = tasks.filter(function (task) {
+      return task.completed;
+    }).length;
+
+    progressText.textContent =
+      `${completedTasks} of ${tasks.length} tasks completed`;
+  }
+
+  taskForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const newTask = {
+      title: taskInput.value,
+      category: categoryInput.value,
+      priority: priorityInput.value,
+      dueDate: dueDateInput.value,
+      completed: false
+    };
+
+    tasks.push(newTask);
+    saveTasks();
+    renderTasks();
+    taskForm.reset();
+  });
+
+  themeButton.addEventListener("click", function () {
+    document.body.classList.toggle("dark-mode");
+
+    const darkModeEnabled =
+      document.body.classList.contains("dark-mode");
+
+    localStorage.setItem("focusBoardDarkMode", darkModeEnabled);
+
+    themeButton.textContent = darkModeEnabled
+      ? "Light mode"
+      : "Dark mode";
+  });
+
+  if (localStorage.getItem("focusBoardDarkMode") === "true") {
+    document.body.classList.add("dark-mode");
+    themeButton.textContent = "Light mode";
+  }
+
+  renderTasks();
+</script>
+
+<footer>
+  Made by Akintola Kehinde
+</footer>
+</body> 
+</html>
